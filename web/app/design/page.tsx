@@ -108,7 +108,7 @@ const SCREENS = [
   { id: "translate", label: "Lesson · Select Translation" },
   { id: "builder", label: "Lesson · Sentence Builder" },
   { id: "speech", label: "Lesson · Speech Practice" },
-  { id: "complete", label: "Lesson Complete · “Pue!”" },
+  { id: "complete", label: "Lesson Complete · Ayekoo!" },
   { id: "practice", label: "Practice & Weak Words" },
   { id: "profile", label: "Profile & Settings" },
   { id: "premium", label: "Akwaaba Premium · paywall" },
@@ -117,7 +117,7 @@ const SCREENS = [
 const MOODS = [
   { mood: "idle", desc: "Hands on hips, proud bounce, sparkles. Path nodes, lesson avatars, menus.", size: "vector · CSS bob 3s" },
   { mood: "wave", desc: "Arm up waving, beaming grin, pulsing hand. Onboarding, home hero, drawer.", size: "vector · arm pulse 1s" },
-  { mood: "cheer", desc: "Victory arms, mid-air hop, confetti sparkles. Correct answers, Pue!, paywall.", size: "vector · bob 0.8s" },
+  { mood: "cheer", desc: "Victory arms, mid-air hop, confetti sparkles. Correct answers, Ayekoo!, paywall.", size: "vector · bob 0.8s" },
   { mood: "think", desc: "Hand to chin, eyes up, floating “?”. Sentence builder, loading states.", size: "vector · sway + ? bob" },
   { mood: "sad", desc: "Drooped arms, teary eyes, quivering pout. Wrong answers, hearts lost.", size: "vector · static slump" },
   { mood: "sleep", desc: "Breathing scale, closed eyes, rising Z z z. Streak reminders, long idle.", size: "vector · breathe 3.5s" },

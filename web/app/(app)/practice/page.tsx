@@ -6,7 +6,7 @@ import { buildReviewExercises, collectLearnedWords } from "@/lib/lesson";
 import { useProgress } from "@/lib/progress";
 import Link from "next/link";
 
-/* Practice — retention card, Quick Review over learned words, and the
+/* Practice - retention card, Quick Review over learned words, and the
    word list. FSRS scheduling arrives in Phase 5; counts are real today. */
 
 const Speaker = ({ term }: { term: string }) => (
@@ -84,7 +84,7 @@ export default function PracticePage() {
       <h2 className="mb-3 mt-8 text-lg font-black text-charcoal">Words to Review</h2>
       {reviewWords.length === 0 ? (
         <p className="px-1 text-sm font-semibold text-charcoal/50">
-          Nothing yet — finish lessons on the path and your words appear here.
+          Nothing yet. Finish lessons on the path and your words appear here.
         </p>
       ) : (
         <div className="flex flex-col gap-3">
@@ -107,7 +107,7 @@ export default function PracticePage() {
       {words >= 6 && (
         <div className="mt-8 flex items-center justify-center gap-2 opacity-60">
           <MascotStar mood="sleep" size={40} />
-          <p className="text-xs font-bold text-charcoal/60">Older words rest — FSRS review lands soon.</p>
+          <p className="text-xs font-bold text-charcoal/60">Older words rest. FSRS review lands soon.</p>
         </div>
       )}
     </div>

@@ -6,7 +6,7 @@ import { buildPath, pathD } from "@/lib/path";
 import { doneLessonCount, pathProgress, TOTAL, useProgress } from "@/lib/progress";
 import Link from "next/link";
 
-/* Learn — the Asante Twi path. Stages, units and checkpoints derived from
+/* Learn - the Asante Twi path. Stages, units and checkpoints derived from
    real completion (lib/progress); layout from lib/path (FSI-ordered). */
 
 function Lock() {
@@ -128,7 +128,7 @@ export default function LearnPage() {
                     {done ? <Check /> : <Lock />}
                   </div>
                   <span className="mt-1.5 text-center text-xs font-bold text-charcoal opacity-70">
-                    {done ? "Checkpoint passed" : "Checkpoint — complete the stage to unlock"}
+                    {done ? "Checkpoint passed" : "Checkpoint: complete the stage to unlock"}
                   </span>
                 </div>
               );

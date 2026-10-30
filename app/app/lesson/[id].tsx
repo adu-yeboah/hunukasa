@@ -22,7 +22,7 @@ import {
 import { useProgressStore } from "@/lib/progress";
 
 /* Lessonthe core loop: hearts bar, select exercises, feedback, and the
-   hand-off to the Pue! screen. Exercises are generated from the curriculum
+   hand-off to the Ayekoo! screen. Exercises are generated from the curriculum
    until Phase 1.4 ships hand-authored ones. */
 
 const Heart = ({ filled }: { filled: boolean }) => (
@@ -46,9 +46,9 @@ export default function Lesson() {
   const exercises = useMemo(
     () =>
       isReview
-        ? buildReviewExercises(reviewLang, completed)
+        ? buildReviewExercises(completed)
         : ref
-        ? getLessonExercises(ref.lang, ref.sIdx, ref.uIdx, ref.lIdx)
+        ? getLessonExercises(ref.lang + '-' + ref.sIdx + '-' + ref.uIdx, ref.lIdx)
         : [],
     [id, ref, isReview, completed, reviewLang]
   );
@@ -73,7 +73,7 @@ export default function Lesson() {
 
   const finish = (s: SessionState) => {
     const xp = sessionXp(s);
-    if (ref) completeLesson(ref.id, xp); // reviews award XP only
+    if (ref) completeLesson(ref.lang + '-' + ref.sIdx + '-' + ref.uIdx + '-' + ref.lIdx, xp); // reviews award XP only
     router.replace({
       pathname: "/complete",
       params: { xp: String(xp), acc: String(sessionAccuracy(s)), lang: ref?.lang ?? reviewLang },

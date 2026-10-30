@@ -77,7 +77,7 @@ const FEATURES = [
 const STEPS = [
   { mood: "point" as const, title: "Start with Twi", body: "From your first sounds to real conversations, one small win at a time." },
   { mood: "think" as const, title: "Play a 3-minute lesson", body: "Tap, build, listen and match. Bite-size enough for any queue." },
-  { mood: "cheer" as const, title: "Pue! Celebrate", body: "Keep your streak alive and watch Nsoromma dance for you." },
+  { mood: "cheer" as const, title: "Ayekoo! Celebrate", body: "Keep your streak alive and watch Nsoromma dance for you." },
 ];
 
 const FAQS = [

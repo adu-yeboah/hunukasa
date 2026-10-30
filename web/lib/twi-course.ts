@@ -1,4 +1,4 @@
-/* Asante Twi course tree — web mirror of the verified spec in
+/* Asante Twi course tree - web mirror of the verified spec in
    TWI_COURSE_CONTENT.md. Backbone: FSI Twi Basic Course (public domain);
    every unit cites its source. Units marked authored:false have their FSI
    content pinned but exercises not yet written (community authoring). */
@@ -26,7 +26,7 @@ export const STANDARD_ARC = ["Listening", "Meaning Match", "Build It", "Use & Cu
 
 export const lessonCount = (u: { lessonNames?: string[] }) => u.lessonNames?.length ?? STANDARD_ARC.length;
 
-/* authored vocab — sourced from the FSI student text (book pages cited) */
+/* authored vocab - sourced from the FSI student text (book pages cited) */
 const W = (term: string, gloss: string): Vocab => ({ term, gloss });
 
 const GREETINGS: Vocab[] = [
@@ -46,8 +46,8 @@ const GREETINGS: Vocab[] = [
 ];
 
 const LETTERS: Vocab[] = [
-  W("ɛ", "open e — like e in bed"),
-  W("ɔ", "open o — like o in law"),
+  W("ɛ", "open e, like e in bed"),
+  W("ɔ", "open o, like o in law"),
   W("a", "like a in father"),
   W("e", "like e in they"),
   W("i", "like i in feet"),
@@ -58,6 +58,18 @@ const LETTERS: Vocab[] = [
   W("tw", "t + w glide, as in Twe"),
   W("ny", "like ny in canyon"),
   W("dw", "d + w glide, as in Dwen"),
+];
+
+const INTRO: Vocab[] = [
+  W("kyià", "to greet, welcome; shake hands"),
+  W("Yɛfrɛ̀ wò sétî?", "What is your name?"),
+  W("Yɛfrɛ̀ mɛ Kwakú Bɔnsu", "My name is Kwaku Bonsu"),
+  W("Wòtẹ kùròm hà?", "Do you live in the city?"),
+  W("Dààbì, mɛ̀ntẹ hà", "No, I don't live here"),
+  W("Mɛtẹ Kùmásɛ", "I live at Kumasi"),
+  W("Wùnìm", "Do you know…?"),
+  W("à-nòm", "brothers, sisters (plural)"),
+  W("Mɛ̀bɛsɛ́ràà mɛ nùà", "I am visiting my brother"),
 ];
 
 export const STAGES: CourseStage[] = [
@@ -155,7 +167,7 @@ export const STAGES: CourseStage[] = [
   {
     id: 6,
     title: "People & Culture",
-    subtitle: "Day names, farms, weather — and graduation",
+    subtitle: "Day names, farms, weather and graduation",
     fsi: "FSI U11 p.97 · U18 p.172 · U19 p.182",
     units: [
       { id: "twi-6-0", name: "An Interview & Day Names", fsi: "FSI U11 pp. 97–105", authored: false, words: [] },

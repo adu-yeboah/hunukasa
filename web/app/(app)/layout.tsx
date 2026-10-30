@@ -8,7 +8,7 @@ import { useProgress } from "@/lib/progress";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/* App shell — compact top bar + bottom tab nav for the main pages. */
+/* App shell - compact top bar + bottom tab nav for the main pages. */
 
 const TABS = [
   { href: "/learn", label: "Learn" },

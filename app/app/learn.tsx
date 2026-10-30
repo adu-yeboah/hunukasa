@@ -27,12 +27,9 @@ export default function Learn() {
   const completed = useProgressStore((s) => s.completed);
   const info = usePathProgress(lang);
 
-  const { items, segments, totalH } = buildPath(lang, {
-    doneUnits: info.doneUnits,
-    activeIndex: info.activeIndex,
-  });
-  const stats = courseStats(lang, completed);
-  const sec = activeSection(lang, info.activeIndex);
+  const { items, segments, totalH } = buildPath(completed);
+  const stats = courseStats('twi', completed);
+  const sec = activeSection('twi', info.activeIndex);
   const pct = Math.round((stats.doneLessons / stats.totalLessons) * 100);
   const activeLessonId = firstIncompleteLessonId(lang, info.activeIndex, completed);
 
@@ -76,7 +73,7 @@ export default function Learn() {
           </Svg>
 
           {items.map((it) => {
-            if (it.kind === "header") {
+            if (it.kind === "stage") {
               return (
                 <View key={`h-${it.order}`} style={{ position: "absolute", left: 0, right: 0, top: it.y }}>
                   <View className="rounded-2xl border-2 px-3 py-2" style={{ backgroundColor: C.indigo, borderColor: C.charcoal }}>
@@ -106,7 +103,7 @@ export default function Learn() {
                     </View>
                   </View>
                   <Text className="mt-1.5 text-center text-xs opacity-70" style={{ color: C.charcoal, fontFamily: FONT.bold }}>
-                    {it.label}
+                    Checkpoint
                   </Text>
                 </View>
               );

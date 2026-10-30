@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import { ALL_UNITS, lessonCount, TOTAL_LESSONS } from "./twi-course";
 
-/* Progress store — vanilla external store persisted to localStorage.
+/* Progress store - vanilla external store persisted to localStorage.
    (Dependency-free on purpose; swap for zustand when the shared package
    lands in Phase 1.) Lesson ids: "twi-<stage>-<unit>-<lesson>" and
    "twi-<stage>-<unit>-cp" for checkpoints. */

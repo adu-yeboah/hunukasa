@@ -36,7 +36,7 @@ function SoundButton({ term }: { term: string }) {
       accessibilityLabel={`Hear ${term}`}
       className="mr-4 h-10 w-10 items-center justify-center rounded-full"
       style={{ backgroundColor: C.gold, transform: [{ scale: pressed ? 0.9 : 1 }] }}
-      onPress={() => toast.show("Native audio arrives in Phase 5recordings are being commissioned.")}
+      onPress={() => toast.show("Native audio for this word is on its way — recordings are being commissioned.")}
     >
       <Speaker />
     </Pressable>
@@ -48,16 +48,16 @@ export default function Practice() {
   const completed = useProgressStore((s) => s.completed);
   const xp = useProgressStore((s) => s.xp);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const learned = collectLearnedWords(lang, completed);
+  const learned = collectLearnedWords(completed);
   const words = learned.length;
   const retention = Math.min(96, words * 5); // honest estimate until FSRS (Phase 7)
   const reviewWords = learned.slice(-6).reverse();
-  const langName = lang === "ewe" ? "Eʋe" : lang === "ga" ? "Ga" : "Twi";
+  const langName = "Twi";
 
   return (
     <View className="flex-1 bg-cream">
       <StatusBar style="dark" />
-      <PathHeader lang={lang} onMenu={() => setDrawerOpen(true)} xp={xp} streak={5} />
+      <PathHeader lang={'twi'} onMenu={() => setDrawerOpen(true)} xp={xp} streak={5} />
 
       <Text className="mt-3 px-5 text-2xl" style={{ color: C.charcoal, fontFamily: FONT.black }}>
         Practice
@@ -108,7 +108,10 @@ export default function Practice() {
         </Text>
       ) : (
         <View className="gap-3 px-5">
-          {reviewWords.map(([term, gloss]) => (
+          {reviewWords.map((w) => {
+            const term = w.term;
+            const gloss = w.gloss;
+            return (
             <View
               key={term}
               className="flex-row items-center gap-3 overflow-hidden rounded-2xl border-2 bg-white"
@@ -125,7 +128,8 @@ export default function Practice() {
               </View>
               <SoundButton term={term} />
             </View>
-          ))}
+            );
+          })}
         </View>
       )}
 

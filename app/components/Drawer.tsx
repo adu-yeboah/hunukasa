@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Dimensions, Pressable, Text, View } from "react-native";
 import Animated, {
   Easing,
@@ -12,10 +12,11 @@ import { router } from "expo-router";
 import { KenteField } from "@/components/KenteField";
 import { toast } from "@/components/Toast";
 import { MascotStar } from "@/components/MascotStar";
+import { useProfileName } from "@/lib/profile";
 import { C, FONT } from "@/lib/theme";
 
-/* Drawermobile port of the prototype's panel: indigo kente header with
-   avatar + premium chip, nav items, slide-in with dimmed backdrop.
+/* Drawer - mobile port of the prototype's panel: indigo kente header with
+   avatar + free/open-source chip, nav items, slide-in with dimmed backdrop.
    Items without screens yet respond with honest "coming in Phase N" notes. */
 
 const W = Dimensions.get("window").width;
@@ -40,9 +41,10 @@ export function Drawer({
 }: {
   visible: boolean;
   onClose: () => void;
-  /** where "Learn" goesdefaults to just closing (used on the path itself) */
+  /** where "Learn" goes - defaults to just closing (used on the path itself) */
   onLearn?: () => void;
 }) {
+  const profileName = useProfileName();
   const x = useSharedValue(-PANEL_W - 40);
   const dim = useSharedValue(0);
 
@@ -54,8 +56,8 @@ export function Drawer({
   const panelStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: dim.value }));
 
-  const note = (feature: string, phase: string) =>
-    `${feature} arrives in Phase ${phase} of the action planthe core loop comes first!`;
+  const note = (feature: string) =>
+    `${feature} is coming soon. The core loop comes first!`;
 
   const items: { label: string; icon: React.ReactNode; tag?: string; onPress: () => void }[] = [
     { label: "Learn", icon: <MascotStar mood="wave" size={22} />, onPress: () => { onClose(); onLearn?.(); } },
@@ -64,14 +66,14 @@ export function Drawer({
       label: "Leaderboard",
       icon: <Icon d="M5 18h3v-7H5zm5.5 0h3V6h-3zm5.5 0h3v-4h-3zM4 20h16v1.5H4z" />,
       tag: "Soon",
-      onPress: () => toast.show(note("Weekly XP leagues", "8")),
+      onPress: () => toast.show(note("Weekly XP leagues")),
     },
     {
       label: "Settings",
       icon: (
         <Icon d="M12 8a4 4 0 100 8 4 4 0 000-8zm9 4l-2.2-1 .4-2.4-2.3-1-1.5-1.9-2.3.8L12 4.5 10.9 6.5l-2.3-.8-1.5 1.9-2.3 1 .4 2.4L3 12l2.2 1-.4 2.4 2.3 1 1.5 1.9 2.3-.8L12 19.5l1.1-2 2.3.8 1.5-1.9 2.3-1-.4-2.4z" />
       ),
-      onPress: () => toast.show(note("Settings & daily goal", "7")),
+      onPress: () => toast.show(note("Settings & daily goal")),
     },
     { label: "Log Out", icon: <Icon d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" filled={false} />, onPress: () => { onClose(); router.replace("/login"); } },
   ];
@@ -111,10 +113,10 @@ export function Drawer({
             <Text className="text-xl" style={{ color: C.charcoal, fontFamily: FONT.black }}>K</Text>
           </View>
           <View style={{ position: "relative" }}>
-            <Text style={{ color: C.cream, fontFamily: FONT.extra }}>Kwame Mensah</Text>
+            <Text style={{ color: C.cream, fontFamily: FONT.extra }}>{profileName}</Text>
             <View className="mt-1 rounded-full px-2.5 py-0.5 self-start" style={{ backgroundColor: C.gold }}>
               <Text className="text-[10px] uppercase tracking-widest" style={{ color: C.charcoal, fontFamily: FONT.black }}>
-                ★ Akwaaba Premium
+                Free · Open Source
               </Text>
             </View>
           </View>

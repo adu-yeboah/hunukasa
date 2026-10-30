@@ -4,7 +4,7 @@ import { unitWords, type Vocab } from "./twi-course";
    the ladder engines (listen/build/culture/speak) hang off the same shapes. */
 
 export type Exercise = {
-  kind: "select";
+  kind: "select" | "culture";
   prompt: string;
   answer: string;
   options: string[];
@@ -94,3 +94,65 @@ export function buildReviewExercises(completed: Record<string, true>): Exercise[
     };
   });
 }
+
+
+/* Per-unit culture exercises and dialogue intros, authored from the FSI
+   notes (verbatim quotes). Source lines travel with each unit. */
+export type DialogueLine = { twi: string; en: string };
+
+export const UNIT_EXTRAS: Record<
+  string,
+  { source: string; dialogue?: DialogueLine[]; culture?: Exercise[] }
+> = {
+  "twi-1-0": {
+    source: "FSI U2, pp. 14–15 · public domain",
+    dialogue: [
+      { twi: "Mã akyé", en: "Good morning. (I bid you dawning.)" },
+      { twi: "Yaa nùà", en: "Yes, brother." },
+      { twi: "Wò hó tẹ sétî?", en: "How are you?" },
+      { twi: "Mɛ hó yɛ", en: "I'm fine." },
+      { twi: "Na wò õṣɔ, wò hó tẹ sétî?", en: "And you, how are you?" },
+      { twi: "Ofíe tẹ sɛ̀n?", en: "How is everything at home?" },
+      { twi: "Ofíe dɛɛ bokɔɔ", en: "Everything is fine at home." },
+    ],
+    culture: [
+      {
+        kind: "culture",
+        prompt: "It is dawn in Kumasi. You greet your auntie.",
+        answer: "Mã akyé",
+        options: ["Mã akyé", "Medaase", "Yaa nùà", "Ofíe dɛɛ bokɔɔ"],
+        explain: "Mã akyé is the morning greeting; Yaa nùà is the reply, not the greeting.",
+      },
+      {
+        kind: "culture",
+        prompt: "Someone greets YOU first at dawn.",
+        answer: "Yaa nùà",
+        options: ["Yaa nùà", "Mã akyé", "Medaase", "Ofíe tẹ sɛ̀n?"],
+        explain:
+          "Yaa nùà acknowledges a greeting, used between people of similar age and status.",
+      },
+    ],
+  },
+  "twi-1-1": {
+    source: "FSI U20, p. 192 · public domain",
+    dialogue: [
+      { twi: "Owùrà Mɛ́nsân, mɛdɛ mɛ nùà yi", en: "Mr. Mensah, I want to present my brother to you." },
+      { twi: "Yɛfrɛ̀ wò sétî?", en: "What's your name?" },
+      { twi: "Yɛfrɛ̀ mɛ Kwakú Bɔnsu", en: "My name is Kwaku Bonsu." },
+      { twi: "Wòtẹ kùròm hà?", en: "Do you live in the city?" },
+      { twi: "Dààbì, mɛ̀ntẹ hà. Mɛtẹ Kùmásɛ", en: "No, I don't live here. I live at Kumasi." },
+    ],
+  },
+  "twi-1-2": {
+    source: "FSI U2, pp. 16–23 · public domain",
+    culture: [
+      {
+        kind: "culture",
+        prompt: "Talking about YOUR child to a friend.",
+        answer: "mɛ bà",
+        options: ["mɛ bà", "wòn n̄ò bà", "yɛ bà", "nɛ bà"],
+        explain: "Possessives change by vowel harmony: mɛ bà = my child.",
+      },
+    ],
+  },
+};

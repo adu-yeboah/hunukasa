@@ -5,7 +5,7 @@ import { C } from "@/lib/constant";
 import { doneLessonCount, resetProgress, TOTAL, useProgress } from "@/lib/progress";
 import { useEffect, useState } from "react";
 
-/* Profile — local stats, goal editing, and progress reset. No account:
+/* Profile - local stats, goal editing, and progress reset. No account:
    everything lives on this device. */
 
 const GOALS = [
@@ -132,7 +132,7 @@ export default function ProfilePage() {
         <p className="text-xs font-black uppercase tracking-widest text-charcoal/60">Curriculum</p>
         <p className="mt-1.5 text-xs font-semibold leading-relaxed text-charcoal/70">
           Adapted from the FSI Twi Basic Course (US Foreign Service Institute,
-          1963 — public domain) and Peace Corps &ldquo;Twi For All&rdquo;
+          1963, public domain) and Peace Corps &ldquo;Twi For All&rdquo;
           lessons. Every unit in the app cites its source.
         </p>
       </div>

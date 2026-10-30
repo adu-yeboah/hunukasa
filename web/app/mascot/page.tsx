@@ -21,7 +21,7 @@ const C = {
 const MOOD_META: Record<MascotMood, { tagline: string; usage: string }> = {
   idle: { tagline: "Hands on hips, proud bounce + sparkles", usage: "Path nodes, lesson avatars, menus" },
   wave: { tagline: "One arm up waving, big beaming grin", usage: "Onboarding, home hero, drawer, welcomes" },
-  cheer: { tagline: "Victory arms, mid-air hop, confetti", usage: "Correct answers, “Pue!” celebration, paywall" },
+  cheer: { tagline: "Victory arms, mid-air hop, confetti", usage: "Correct answers, Ayekoo! celebration, paywall" },
   think: { tagline: "Hand to chin, eyes up, floating “?”", usage: "Sentence builder, loading states" },
   sad: { tagline: "Drooped arms, teary eyes, pout", usage: "Wrong answers, hearts lost" },
   sleep: { tagline: "Peaceful breathing, closed eyes, Z z z", usage: "Streak reminders, long idle" },

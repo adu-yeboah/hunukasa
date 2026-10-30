@@ -6,7 +6,7 @@ import { MascotStar } from "@/components/MascotStar";
 import { KentePattern } from "@/components/ui/KentePattern";
 import { C } from "@/lib/constant";
 
-/* Profile setup — the local "sign-up": a name for Nsoromma to use and a
+/* Profile setup - the local "sign-up": a name for Nsoromma to use and a
    daily goal. Everything is saved on this device only (localStorage); no
    account exists and none is required. */
 
@@ -27,7 +27,7 @@ export default function ProfileSetupPage() {
         JSON.stringify({ name: name.trim() || "Friend", goal })
       );
     } catch {
-      /* storage unavailable — continue anyway */
+      /* storage unavailable - continue anyway */
     }
     window.location.href = "/learn";
   };

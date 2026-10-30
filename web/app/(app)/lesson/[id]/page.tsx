@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { MascotStar } from "@/components/MascotStar";
@@ -9,6 +9,7 @@ import {
   buildReviewExercises,
   getCheckpointExercises,
   getLessonExercises,
+  UNIT_EXTRAS,
 } from "@/lib/lesson";
 import { completeLesson, useProgress } from "@/lib/progress";
 import {
@@ -22,7 +23,7 @@ import {
   type SessionState,
 } from "@/lib/session-engine";
 
-/* Lesson — select exercises with hearts, requeue and XP. Checkpoint mode
+/* Lesson - select exercises with hearts, requeue and XP. Checkpoint mode
    (id ends in -cp) drops hearts and needs 4/5 to pass. Review mode
    (id starts with review-) quizzes every learned word. */
 
@@ -44,24 +45,41 @@ export default function LessonPage() {
   const id = decodeURIComponent(params.id ?? "");
   const isCheckpoint = id.endsWith("-cp");
   const isReview = id.startsWith("review-");
+  const unitId = isCheckpoint ? id.replace("-cp", "") : id.split("-").slice(0, 3).join("-");
+  const lIdx = Number(id.split("-")[3] ?? 0);
   const router = useRouter();
   const { completed } = useProgress();
+  const extras = UNIT_EXTRAS[unitId];
+  const [showDialogue, setShowDialogue] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   const exercises = useMemo(() => {
+    if (!mounted) return [];
     if (isCheckpoint) return getCheckpointExercises(id.replace("-cp", ""));
     if (isReview) return buildReviewExercises(completed);
-    const parts = id.split("-");
-    const lIdx = Number(parts[3] ?? 0);
-    return getLessonExercises(parts.slice(0, 3).join("-"), lIdx);
+    const base = getLessonExercises(unitId, lIdx);
+    // lesson 4 (Use & Culture) folds in the unit's culture exercises
+    return lIdx === 3 && extras?.culture ? [...base, ...extras.culture] : base;
     // completed intentionally excluded for review so the quiz is stable mid-play
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, extras, mounted, completed]);
 
   const [state, setState] = useState<SessionState>(() => createSession(exercises, isCheckpoint));
+
+  // exercises use Math.random for option order - render client-side only,
+  // and rebuild the session when the authored set changes
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  useEffect(() => {
+    if (mounted) setState(createSession(exercises, isCheckpoint));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercises]);
 
   const ex = currentExercise(state);
   const progress = Math.min(100, Math.round((state.idx / Math.max(state.queue.length, 1)) * 100));
   const correct = state.picked === ex?.answer;
+  void showDialogue;
 
   const finish = (s: SessionState) => {
     const xp = sessionXp(s);
@@ -116,9 +134,39 @@ export default function LessonPage() {
         )}
       </div>
 
+      {extras && (
+        <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-charcoal/40">
+          Source: {extras.source}
+        </p>
+      )}
+
+      {/* dialogue intro - lesson 1 of a unit opens with the FSI dialogue */}
+      {extras?.dialogue && !isCheckpoint && !isReview && lIdx === 0 && (
+        <div className="mt-5 rounded-2xl border-2 border-charcoal bg-white p-4">
+          <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: C.gold }}>
+            The dialogue · hear it, read it
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {extras.dialogue.map((line, i) => (
+              <li key={i} className="text-sm font-semibold leading-relaxed text-charcoal">
+                <span className="font-black">{line.twi}</span>{" "}
+                <span className="text-charcoal/55">: {line.en}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {ex ? (
         <>
-          <h2 className="mt-8 text-xl font-black leading-snug text-charcoal md:text-2xl">{ex.prompt}</h2>
+          <h2 className="mt-8 text-xl font-black leading-snug text-charcoal md:text-2xl">
+            {ex.kind === 'culture' && (
+              <span className="mb-2 block rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest" style={{ background: C.gold, color: C.charcoal, display: 'inline-block' }}>
+                Culture
+              </span>
+            )}
+            {ex.prompt}
+          </h2>
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {ex.options.map((opt) => {
               const isPicked = state.picked === opt;
@@ -143,7 +191,7 @@ export default function LessonPage() {
         </>
       ) : (
         <p className="mt-8 text-sm font-bold text-charcoal/60">
-          This lesson is being authored — new units land with the community.
+          This lesson is being authored. New units land with the community.
         </p>
       )}
 

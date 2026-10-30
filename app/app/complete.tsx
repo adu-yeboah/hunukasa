@@ -7,7 +7,7 @@ import { MascotStar } from "@/components/MascotStar";
 import { Sparkle } from "@/components/icons";
 import { C, FONT } from "@/lib/theme";
 
-/* Pue!lesson complete celebration with real stats, then back to the path. */
+/* Ayekoo! lesson complete celebration with real stats, then back to the path. */
 
 export default function Complete() {
   const params = useLocalSearchParams<{ xp?: string; acc?: string; lang?: string }>();
@@ -24,10 +24,10 @@ export default function Complete() {
           <MascotStar mood="cheer" size={150} />
         </View>
         <Text className="mt-2 text-3xl" style={{ color: C.gold, fontFamily: FONT.black }}>
-          Pue!
+          Ayekoo!
         </Text>
         <Text className="mt-1 text-base text-cream/85" style={{ fontFamily: FONT.bold }}>
-          It clicked! {langName} is yours.
+          Well done — {langName} is yours.
         </Text>
         <View className="mt-2 flex-row items-center gap-3">
           <Sparkle size={20} color={C.cream} />

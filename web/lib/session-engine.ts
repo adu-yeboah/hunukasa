@@ -1,6 +1,6 @@
 import type { Exercise } from "./lesson";
 
-/* Session engine — hearts, wrong-answer requeue, XP, accuracy. */
+/* Session engine - hearts, wrong-answer requeue, XP, accuracy. */
 
 export type SessionState = {
   queue: Exercise[];

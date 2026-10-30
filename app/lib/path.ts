@@ -1,57 +1,85 @@
-/* Learning-path layout enginemobile port of the web prototype's
-   buildPath/pathD (web/app/page.tsx). Pure functions: curriculum +
-   progress → absolutely-positioned items + winding bezier segments.
-   Consolidation into packages/content happens in Phase 1. */
+/* Path layout engine (web port of the prototype's buildPath/pathD).
+   Stages provide banners; units and per-stage checkpoints sit on the weave. */
 
-import { CURRICULUM, type Lang } from "./curriculum";
+import { ALL_UNITS, lessonCount, STAGES } from "./twi-course";
 
-export const GAP = 132; // vertical distance between node centers
-export const OFFSETS = [0, 56, 0, -56, 0, 52]; // horizontal weave
-export const HEADER_H = 76; // section banner height (subtitles wrap on mobile)
-export const HEADER_GAP = 92; // room for the active node's "Start here!" badge
-export const PATH_W = 260; // path column width
-
-export type PathProgress = { doneUnits: number; activeIndex: number };
-
-export type PathItem =
-  | { kind: "header"; y: number; title: string; subtitle: string; order: number }
-  | { kind: "unit"; y: number; x: number; label: string; tip: string; state: "done" | "active" | "locked"; order: number }
-  | { kind: "checkpoint"; y: number; label: string; state: "done" | "locked"; order: number };
+export const GAP = 128;
+export const OFFSETS = [0, 56, 0, -56, 0, 52];
+export const PATH_W = 260;
 
 export type PathPoint = { x: number; y: number };
+
+export type PathItem =
+  | { kind: "stage"; y: number; num: number; title: string; subtitle: string; order: number }
+  | { kind: "unit"; y: number; x: number; unitId: string; name: string; authored: boolean; state: "done" | "active" | "locked"; tip: string; label: string; order: number }
+  | { kind: "checkpoint"; y: number; unitId: string; state: "done" | "locked"; order: number };
+
 export type BuiltPath = { items: PathItem[]; segments: PathPoint[][]; totalH: number };
 
-export function buildPath(lang: Lang, progress: PathProgress): BuiltPath {
+const unitDone = (unitId: string, lessons: number, completed: Record<string, true>) =>
+  Array.from({ length: lessons }, (_, i) => completed[`${unitId}-${i}`]).every(Boolean) &&
+  !!completed[`${unitId}-cp`];
+
+export function buildPath(completed: Record<string, true>): BuiltPath {
   const items: PathItem[] = [];
   const segments: PathPoint[][] = [];
-  let y = 20;
+  let y = 8;
   let order = 0;
-  let unitIdx = 0;
 
-  for (const sec of CURRICULUM[lang].sections) {
-    items.push({ kind: "header", y, title: sec.title, subtitle: sec.subtitle, order: order++ });
-    y += HEADER_H + HEADER_GAP;
+  STAGES.forEach((stage) => {
+    items.push({
+      kind: "stage",
+      y,
+      num: stage.id,
+      title: `Stage ${stage.id} · ${stage.title}`,
+      subtitle: stage.subtitle,
+      order: order++,
+    });
+    y += 150; // banner + room for the active node's "Start here!" badge
+
     const pts: PathPoint[] = [];
-    sec.units.forEach((u) => {
-      const x = OFFSETS[pts.length % OFFSETS.length];
-      const state = unitIdx < progress.doneUnits ? "done" : unitIdx === progress.activeIndex ? "active" : "locked";
-      items.push({ kind: "unit", y, x, label: u.label, tip: u.goal, state, order: order++ });
+    stage.units.forEach((u, ui) => {
+      const done = unitDone(u.id, lessonCount(u), completed);
+      const firstIncomplete = STAGES.flatMap((s) => s.units).find((x) => !unitDone(x.id, lessonCount(x), completed));
+      const active = !done && firstIncomplete?.id === u.id;
+
+      const x = OFFSETS[ui % OFFSETS.length];
+      items.push({
+        kind: "unit",
+        y,
+        x,
+        unitId: u.id,
+        name: u.name,
+        authored: u.authored,
+        state: done ? "done" : active ? "active" : "locked",
+        tip: active ? u.fsi : u.name,
+        label: u.name,
+        order: order++,
+      });
       pts.push({ x, y });
       y += GAP;
-      unitIdx++;
+
+      // stage checkpoint sits after the unit that completes the stage
+      const isLast = ui === stage.units.length - 1;
+      if (isLast) {
+        const cpDone = stage.units.every((x) => unitDone(x.id, lessonCount(x), completed));
+        items.push({
+          kind: "checkpoint",
+          y,
+          unitId: u.id,
+          state: cpDone ? "done" : "locked",
+          order: order++,
+        });
+        pts.push({ x: 0, y });
+        y += GAP;
+      }
     });
-    // checkpoint is earned once every unit of this section is completed
-    const cpDone = unitIdx <= progress.activeIndex;
-    items.push({ kind: "checkpoint", y, label: `Checkpoint · ${sec.title}`, state: cpDone ? "done" : "locked", order: order++ });
-    pts.push({ x: 0, y });
-    y += GAP;
     segments.push(pts);
-  }
-  const totalH = y - GAP + 90;
-  return { items, segments, totalH };
+  });
+
+  return { items, segments, totalH: y - GAP + 80, };
 }
 
-/* winding bezier through node centers (vertical midpoints)same math as web */
 export function pathD(pts: PathPoint[]): string {
   if (pts.length < 2) return "";
   return pts
@@ -63,21 +91,18 @@ export function pathD(pts: PathPoint[]): string {
     }, `M ${pts[0].x} ${pts[0].y}`);
 }
 
-export function courseStats(lang: Lang, completed: Record<string, true>) {
-  const sections = CURRICULUM[lang].sections;
-  const totalLessons = sections.reduce((n, s) => n + s.units.reduce((m, u) => m + u.lessons.length, 0), 0);
-  const doneLessons = Object.keys(completed).filter((id) => id.startsWith(lang + "-")).length;
-  return { totalLessons, doneLessons, sections: sections.length };
+
+/* helpers kept from the previous mobile engine API */
+export function activeSection(lang: "twi", activeIndex: number) {
+  void lang;
+  const unit = ALL_UNITS[Math.min(activeIndex, ALL_UNITS.length - 1)];
+  const stage = unit.stage;
+  return { title: stage.title, subtitle: stage.subtitle };
 }
 
-/* section containing the active unitdrives the heading */
-export function activeSection(lang: Lang, activeIndex: number) {
-  let i = 0;
-  for (const s of CURRICULUM[lang].sections) {
-    for (const u of s.units) {
-      if (i === activeIndex) return s;
-      i++;
-    }
-  }
-  return CURRICULUM[lang].sections[0];
+export function courseStats(lang: "twi", completed: Record<string, true>) {
+  void lang;
+  const totalLessons = ALL_UNITS.reduce((n, u) => n + lessonCount(u), 0);
+  const doneLessons = Object.keys(completed).filter((id) => !id.endsWith("-cp")).length;
+  return { totalLessons, doneLessons };
 }
