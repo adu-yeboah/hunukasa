@@ -1,0 +1,32 @@
+name: Unit review
+description: A full native-speaker pass over one unit (all phrases at once)
+title: "Unit review: <unit name>"
+labels: ["unit-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The heavyweight contribution: a complete review of one unit's dialogue,
+        vocabulary and exercises. One unit per issue. See CONTRIBUTING.md,
+        Lane A, for the checklist.
+  - type: input
+    id: unit
+    attributes:
+      label: Unit
+      description: The unit id or name, e.g. twi-1-0 "Greetings"
+    validations:
+      required: true
+  - type: textarea
+    id: findings
+    attributes:
+      label: Findings
+      description: |
+        For each issue: the current phrase, the corrected phrase, and why.
+        Checklist per CONTRIBUTING.md: natural phrasing, tone marks, register
+        (elder vs peer), dialogue sounds like real speech.
+    validations:
+      required: true
+  - type: input
+    id: background
+    attributes:
+      label: Your background with Twi

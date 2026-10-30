@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question about the course
+    url: https://github.com/<your-org>/<your-repo>/discussions
+    about: Ask anything about learning Twi or the project before filing an issue.

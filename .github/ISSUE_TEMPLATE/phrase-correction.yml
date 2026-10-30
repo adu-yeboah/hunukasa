@@ -1,0 +1,41 @@
+name: Phrase correction
+description: Report a Twi phrase in the course that sounds wrong or is incorrect
+title: "Phrase correction: <unit name>"
+labels: ["phrase-correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found a phrase a native speaker would never say? This is the most
+        valuable contribution to the project. One unit per issue, please.
+  - type: input
+    id: unit
+    attributes:
+      label: Unit
+      description: The unit id or name, e.g. twi-1-0 "Greetings"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current phrase(s)
+      description: Paste the phrase(s) as they appear in the app
+    validations:
+      required: true
+  - type: textarea
+    id: corrected
+    attributes:
+      label: Corrected phrase(s)
+      description: How a native speaker would say or write it, including tone marks if applicable
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why the current one is wrong
+      description: Dialect, register, or a simple mistake
+  - type: input
+    id: background
+    attributes:
+      label: Your background with Twi
+      description: Native speaker, learner, teacher? Helps us weight the correction.
