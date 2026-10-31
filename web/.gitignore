@@ -41,4 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 /scripts
-scripts/
+!scripts/
+# FSI audio tapes, fetched by scripts/fetch-audio.mjs (public domain, large)
+public/audio/

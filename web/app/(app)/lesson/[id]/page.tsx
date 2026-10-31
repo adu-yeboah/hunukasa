@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 
 import { MascotStar } from "@/components/MascotStar";
 import { C } from "@/lib/constant";
+import { playUnit, getPlayingId } from "@/lib/audio";
 import {
   buildReviewExercises,
   getCheckpointExercises,
@@ -52,6 +53,7 @@ export default function LessonPage() {
   const extras = UNIT_EXTRAS[unitId];
   const [showDialogue, setShowDialogue] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const playingId = getPlayingId();
 
   const exercises = useMemo(() => {
     if (!mounted) return [];
@@ -143,9 +145,17 @@ export default function LessonPage() {
       {/* dialogue intro - lesson 1 of a unit opens with the FSI dialogue */}
       {extras?.dialogue && !isCheckpoint && !isReview && lIdx === 0 && (
         <div className="mt-5 rounded-2xl border-2 border-charcoal bg-white p-4">
-          <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: C.gold }}>
-            The dialogue · hear it, read it
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] font-black uppercase tracking-widest" style={{ color: C.gold }}>
+              The dialogue · hear it, read it
+            </p>
+            <button
+              onClick={() => playUnit(unitId)}
+              className="rounded-full border-2 border-charcoal bg-gold px-3 py-1 text-[10px] font-black uppercase tracking-widest text-charcoal"
+            >
+              {playingId ? "Playing..." : "Play"}
+            </button>
+          </div>
           <ul className="mt-2 space-y-1.5">
             {extras.dialogue.map((line, i) => (
               <li key={i} className="text-sm font-semibold leading-relaxed text-charcoal">
