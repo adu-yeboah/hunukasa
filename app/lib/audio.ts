@@ -1,8 +1,7 @@
 import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
 
 /* Audio playback — mobile. Plays the public-domain FSI unit recordings
-   (see NOTICE.md) from the remote manifest. Bundling the clips into app
-   assets for full offline playback comes with the audio curation pass. */
+   bundled in assets/audio (see NOTICE.md). One player at a time. */
 
 let configured = false;
 
@@ -12,23 +11,20 @@ async function ensureAudioMode() {
   configured = true;
 }
 
-export function playUrl(url: string) {
+/* unit id -> bundled FSI recording (Stage 1 tapes) */
+const UNIT_TAPES: Record<string, number> = {
+  "twi-1-0": require("../assets/audio/unit-02.mp3"),
+  "twi-1-1": require("../assets/audio/unit-20.mp3"),
+  "twi-1-2": require("../assets/audio/unit-02.mp3"),
+  "twi-1-3": require("../assets/audio/unit-20.mp3"),
+};
+
+export function playUnitTape(unitId: string) {
+  const source = UNIT_TAPES[unitId];
+  if (!source) return false;
   void ensureAudioMode().then(() => {
-    const player = createAudioPlayer({ uri: url });
+    const player = createAudioPlayer(source);
     player.play();
   });
-}
-
-/* play the full unit recording for a course unit id ("twi-1-0") */
-export async function playUnit(unitId: string) {
-  try {
-    const res = await fetch("https://hunukasa.app/audio/fsi/manifest.json");
-    const manifest = (await res.json()) as Record<string, { url: string }[]>;
-    const tracks = manifest[unitId];
-    if (!tracks || tracks.length === 0) return false;
-    playUrl(tracks[0].url);
-    return true;
-  } catch {
-    return false;
-  }
+  return true;
 }

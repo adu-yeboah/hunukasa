@@ -20,6 +20,8 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+export const lessonId = (lang: string, sIdx: number, uIdx: number, lIdx: number) => `${lang}-${sIdx}-${uIdx}-${lIdx}`;
+
 export function parseTitle(title: string): [string, string] {
   const i = title.indexOf(" · ");
   return i === -1 ? [title, title] : [title.slice(0, i), title.slice(i + 3)];

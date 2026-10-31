@@ -1,12 +1,5 @@
 import { unitWords, type Vocab } from "./twi-course";
 
-export const lessonId = (lang: string, sIdx: number, uIdx: number, lIdx: number) => lang + '-' + sIdx + '-' + uIdx + '-' + lIdx;
-
-export function parseLessonId(id: string) {
-  const parts = id.split("-");
-  return { lang: parts[0], sIdx: Number(parts[1]), uIdx: Number(parts[2]), lIdx: Number(parts[3] ?? 0) };
-}
-
 /* Exercise generation from the verified unit vocabulary. Select-only today;
    the ladder engines (listen/build/culture/speak) hang off the same shapes. */
 
@@ -26,6 +19,8 @@ function shuffle<T>(arr: T[]): T[] {
   }
   return a;
 }
+
+export const lessonId = (lang: string, sIdx: number, uIdx: number, lIdx: number) => `${lang}-${sIdx}-${uIdx}-${lIdx}`;
 
 export function parseTitle(title: string): [string, string] {
   const i = title.indexOf(" · ");
@@ -57,7 +52,6 @@ const fromVocab = (words: Vocab[], lIdx: number): Exercise[] => {
 };
 
 export function getLessonExercises(unitId: string, lIdx: number): Exercise[] {
-  void 0;
   const words = unitWords(unitId);
   if (words.length === 0) return [];
   // rotate the word list per lesson so each lesson leads with different words
@@ -166,8 +160,7 @@ export const UNIT_EXTRAS: Record<
 };
 
 
-/* lang-first wrapper kept for the screens' call sites */
-export function getLessonExercisesFor(lang: "twi", unitId: string, lIdx: number): Exercise[] {
-  void lang;
-  return getLessonExercises(unitId, lIdx);
+export function parseLessonId(id: string) {
+  const parts = id.split('-');
+  return { lang: parts[0], sIdx: Number(parts[1]), uIdx: Number(parts[2]), lIdx: Number(parts[3] ?? 0) };
 }

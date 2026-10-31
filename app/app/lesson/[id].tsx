@@ -7,8 +7,15 @@ import Svg, { Path } from "react-native-svg";
 import { KeyButton } from "@/components/KeyButton";
 import { MascotStar } from "@/components/MascotStar";
 import { toast } from "@/components/Toast";
+import { playUnitTape } from "@/lib/audio";
 import { C, FONT } from "@/lib/theme";
-import { buildReviewExercises, getLessonExercises, parseLessonId } from "@/lib/lesson";
+import {
+  buildReviewExercises,
+  getLessonExercises,
+  getCheckpointExercises,
+  parseLessonId,
+  UNIT_EXTRAS,
+} from "@/lib/lesson";
 import {
   MAX_HEARTS,
   checkAnswer,
@@ -17,13 +24,14 @@ import {
   next,
   sessionAccuracy,
   sessionXp,
+  sessionPassed,
   type SessionState,
 } from "@/lib/session-engine";
 import { useProgressStore } from "@/lib/progress";
 
-/* Lessonthe core loop: hearts bar, select exercises, feedback, and the
-   hand-off to the Ayekoo! screen. Exercises are generated from the curriculum
-   until Phase 1.4 ships hand-authored ones. */
+/* Lesson: the core loop. Hearts bar, the unit's FSI dialogue on lesson 1,
+   select and culture exercises, feedback, and the hand-off to the Ayekoo!
+   screen. Checkpoint mode (id ends in -cp) drops hearts and needs 4/5. */
 
 const Heart = ({ filled }: { filled: boolean }) => (
   <Svg width={18} height={18} viewBox="0 0 24 24">
@@ -39,20 +47,24 @@ const Heart = ({ filled }: { filled: boolean }) => (
 export default function Lesson() {
   const params = useLocalSearchParams<{ id: string }>();
   const id = params.id ?? "";
+  const isCheckpoint = id.endsWith("-cp");
   const isReview = id.startsWith("review-");
-  const reviewLang = isReview ? (id.replace("review-", "") as "twi" | "ewe" | "ga") : "twi";
+  const unitId = id.split("-").slice(0, 3).join("-");
+  const lIdx = Number(id.split("-")[3] ?? 0);
   const ref = useMemo(() => parseLessonId(id), [id]);
   const completed = useProgressStore((s) => s.completed);
-  const exercises = useMemo(
-    () =>
-      isReview
-        ? buildReviewExercises(completed)
-        : ref
-        ? getLessonExercises(ref.lang + '-' + ref.sIdx + '-' + ref.uIdx, ref.lIdx)
-        : [],
-    [id, ref, isReview, completed, reviewLang]
+  const extras = UNIT_EXTRAS[unitId];
+  const exercises = useMemo(() => {
+    if (isCheckpoint) return getCheckpointExercises(unitId);
+    if (isReview) return buildReviewExercises(completed);
+    const base = getLessonExercises(unitId, lIdx);
+    return lIdx === 3 && extras?.culture ? [...base, ...extras.culture] : base;
+    // completed intentionally excluded for review so the quiz is stable mid-play
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, isCheckpoint, isReview, unitId, lIdx, extras, completed]);
+  const [state, setState] = useState<SessionState>(() =>
+    createSession(exercises, isCheckpoint)
   );
-  const [state, setState] = useState<SessionState>(() => createSession(exercises));
   const [pressed, setPressed] = useState<string | null>(null);
   const completeLesson = useProgressStore((s) => s.completeLesson);
 
@@ -61,7 +73,7 @@ export default function Lesson() {
       <View className="flex-1 items-center justify-center bg-cream">
         <StatusBar style="dark" />
         <Text style={{ color: C.charcoal, fontFamily: FONT.bold }}>
-          {isReview ? "Complete a lesson firstreviews are built from what you've learned." : "Lesson not found."}
+          {isReview ? "Complete a lesson first. Reviews are built from what you've learned." : "Lesson not found."}
         </Text>
       </View>
     );
@@ -73,10 +85,16 @@ export default function Lesson() {
 
   const finish = (s: SessionState) => {
     const xp = sessionXp(s);
-    if (ref) completeLesson(ref.lang + '-' + ref.sIdx + '-' + ref.uIdx + '-' + ref.lIdx, xp); // reviews award XP only
+    if (!isReview) completeLesson(id, xp);
     router.replace({
       pathname: "/complete",
-      params: { xp: String(xp), acc: String(sessionAccuracy(s)), lang: ref?.lang ?? reviewLang },
+      params: {
+        xp: String(xp),
+        acc: String(sessionAccuracy(s)),
+        pass: sessionPassed(s) ? "1" : "0",
+        cp: isCheckpoint ? "1" : "0",
+        lang: ref?.lang ?? "twi",
+      },
     });
   };
 
@@ -126,6 +144,41 @@ export default function Lesson() {
           ))}
         </View>
       </View>
+
+      {extras && (
+        <Text className="mt-2 px-5 text-[10px] font-bold uppercase tracking-widest text-charcoal/40">
+          Source: {extras.source}
+        </Text>
+      )}
+
+      {/* dialogue intro: lesson 1 of a unit opens with the FSI dialogue */}
+      {extras?.dialogue && !isCheckpoint && !isReview && lIdx === 0 && (
+        <View className="mx-5 mt-5 rounded-2xl border-2 border-charcoal bg-white p-4">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-[10px] font-black uppercase tracking-widest" style={{ color: C.gold }}>
+              The dialogue · hear it, read it
+            </Text>
+            <Pressable
+              onPress={() => playUnitTape(unitId)}
+              className="rounded-full border-2 border-charcoal bg-gold px-3 py-1"
+              accessibilityRole="button"
+              accessibilityLabel="Play the unit recording"
+            >
+              <Text className="text-[10px] font-black uppercase tracking-widest text-charcoal">
+                Play
+              </Text>
+            </Pressable>
+          </View>
+          <View className="mt-2 gap-1.5">
+            {extras.dialogue.map((line, i) => (
+              <Text key={i} className="text-sm leading-relaxed text-charcoal" style={{ fontFamily: FONT.semi }}>
+                <Text className="font-black">{line.twi}</Text>
+                <Text style={{ color: C.charcoal, opacity: 0.55 }}> : {line.en}</Text>
+              </Text>
+            ))}
+          </View>
+        </View>
+      )}
 
       {ex && (
         <View className="flex-1 px-6 pt-6">
