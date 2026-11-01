@@ -11,6 +11,7 @@ import {
   getCheckpointExercises,
   getLessonExercises,
   UNIT_EXTRAS,
+  type Exercise,
 } from "@/lib/lesson";
 import { completeLesson, useProgress } from "@/lib/progress";
 import {
@@ -24,9 +25,10 @@ import {
   type SessionState,
 } from "@/lib/session-engine";
 
-/* Lesson - select exercises with hearts, requeue and XP. Checkpoint mode
-   (id ends in -cp) drops hearts and needs 4/5 to pass. Review mode
-   (id starts with review-) quizzes every learned word. */
+/* Lesson: the full engine set. Select and culture share the option grid;
+   build assembles a phrase from tiles; match pairs Twi with English.
+   Checkpoint mode (id ends in -cp) drops hearts and needs 4/5 to pass.
+   Review mode (id starts with review-) quizzes every learned word. */
 
 function Heart({ filled }: { filled: boolean }) {
   return (
@@ -41,17 +43,152 @@ function Heart({ filled }: { filled: boolean }) {
   );
 }
 
+/* Build: tile tray + answer row */
+function BuildView({
+  ex,
+  state,
+  setState,
+}: {
+  ex: Extract<Exercise, { kind: "build" }>;
+  state: SessionState;
+  setState: (s: SessionState) => void;
+}) {
+  const pickedTokens = state.picked ? state.picked.split(" ") : [];
+  const available = ex.tiles.filter((t) => !pickedTokens.includes(t) || pickedTokens.indexOf(t) !== pickedTokens.lastIndexOf(t) ? pickedTokens.filter(x => x === t).length < ex.tiles.filter(x => x === t).length : true);
+  // simpler: count usage
+  const remaining = [...ex.tiles];
+  pickedTokens.forEach((t) => {
+    const i = remaining.indexOf(t);
+    if (i > -1) remaining.splice(i, 1);
+  });
+
+  return (
+    <div className="mt-6">
+      <div
+        className="min-h-16 rounded-2xl border-2 border-dashed p-3"
+        style={{ borderColor: "#b8a888", background: "rgba(255,255,255,0.5)" }}
+      >
+        {pickedTokens.length === 0 ? (
+          <p className="text-sm font-semibold text-charcoal/40">Tap the words in order…</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {pickedTokens.map((t, i) => (
+              <span
+                key={i}
+                className="rounded-xl border-2 border-charcoal bg-indigo px-3 py-1.5 text-sm font-extrabold text-cream"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {remaining.map((t, i) => (
+          <button
+            key={i}
+            onClick={() =>
+              !state.checked && setState({ ...state, picked: [...pickedTokens, t].join(" ") })
+            }
+            className="key-3d rounded-xl border-2 border-charcoal bg-white px-4 py-2.5 text-sm font-extrabold text-charcoal"
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* Match: two columns, tap Twi then English; correct pairs lock green */
+function MatchView({
+  ex,
+  state,
+  setState,
+}: {
+  ex: Extract<Exercise, { kind: "match" }>;
+  state: SessionState;
+  setState: (s: SessionState) => void;
+}) {
+  const [selTwi, setSelTwi] = useState<string | null>(null);
+  const [matched, setMatched] = useState<string[]>([]);
+  const [wrong, setWrong] = useState<string | null>(null);
+
+  const twis = useMemo(() => [...ex.pairs.map((p) => p.term)].sort(), [ex]);
+  const glosses = useMemo(() => [...ex.pairs.map((p) => p.gloss)].sort(), [ex]);
+
+  const tryMatch = (gloss: string) => {
+    if (!selTwi) return;
+    const pair = ex.pairs.find((p) => p.term === selTwi);
+    if (pair && pair.gloss === gloss) {
+      const nextMatched = [...matched, selTwi];
+      setMatched(nextMatched);
+      setSelTwi(null);
+      if (nextMatched.length === ex.pairs.length) {
+        setTimeout(() => setState({ ...state, picked: "__matched__" }), 400);
+      }
+    } else {
+      setWrong(gloss);
+      setSelTwi(null);
+      setTimeout(() => setWrong(null), 600);
+    }
+  };
+
+  const isMatched = (term: string) => matched.includes(term);
+
+  return (
+    <div className="mt-6 grid grid-cols-2 gap-3">
+      <div className="flex flex-col gap-2.5">
+        <p className="text-[10px] font-black uppercase tracking-widest text-charcoal/50">Twi</p>
+        {twis.map((t) => (
+          <button
+            key={t}
+            onClick={() => !isMatched(t) && setSelTwi(t)}
+            className="rounded-2xl border-2 px-4 py-4 text-base font-extrabold transition-colors"
+            style={{
+              background: isMatched(t) ? "#e9f4e4" : selTwi === t ? C.indigo : "#fff",
+              borderColor: isMatched(t) ? "#3e7d32" : C.charcoal,
+              color: isMatched(t) ? "#2e5e24" : selTwi === t ? "#fff" : C.charcoal,
+              opacity: isMatched(t) ? 0.6 : 1,
+            }}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-col gap-2.5">
+        <p className="text-[10px] font-black uppercase tracking-widest text-charcoal/50">English</p>
+        {glosses.map((g) => (
+          <button
+            key={g}
+            onClick={() => !isMatched(g) && tryMatch(g)}
+            className="rounded-2xl border-2 px-4 py-4 text-base font-extrabold transition-colors"
+            style={{
+              background: isMatched(g) ? "#e9f4e4" : "#fff",
+              borderColor: C.charcoal,
+              color: C.charcoal,
+              opacity: isMatched(g) ? 0.6 : 1,
+            }}
+          >
+            {g}
+          </button>
+        ))}
+      </div>
+      {wrong && <p className="text-sm font-bold text-terracotta">Not a pair. Try again.</p>}
+    </div>
+  );
+}
+
 export default function LessonPage() {
   const params = useParams<{ id: string }>();
   const id = decodeURIComponent(params.id ?? "");
   const isCheckpoint = id.endsWith("-cp");
   const isReview = id.startsWith("review-");
-  const unitId = isCheckpoint ? id.replace("-cp", "") : id.split("-").slice(0, 3).join("-");
+  const unitId = id.split("-").slice(0, 3).join("-");
   const lIdx = Number(id.split("-")[3] ?? 0);
   const router = useRouter();
   const { completed } = useProgress();
   const extras = UNIT_EXTRAS[unitId];
-  const [showDialogue, setShowDialogue] = useState(false);
   const [mounted, setMounted] = useState(false);
   const playingId = getPlayingId();
 
@@ -60,7 +197,6 @@ export default function LessonPage() {
     if (isCheckpoint) return getCheckpointExercises(id.replace("-cp", ""));
     if (isReview) return buildReviewExercises(completed);
     const base = getLessonExercises(unitId, lIdx);
-    // lesson 4 (Use & Culture) folds in the unit's culture exercises
     return lIdx === 3 && extras?.culture ? [...base, ...extras.culture] : base;
     // completed intentionally excluded for review so the quiz is stable mid-play
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -68,8 +204,6 @@ export default function LessonPage() {
 
   const [state, setState] = useState<SessionState>(() => createSession(exercises, isCheckpoint));
 
-  // exercises use Math.random for option order - render client-side only,
-  // and rebuild the session when the authored set changes
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -81,7 +215,6 @@ export default function LessonPage() {
   const ex = currentExercise(state);
   const progress = Math.min(100, Math.round((state.idx / Math.max(state.queue.length, 1)) * 100));
   const correct = state.picked === ex?.answer;
-  void showDialogue;
 
   const finish = (s: SessionState) => {
     const xp = sessionXp(s);
@@ -142,7 +275,7 @@ export default function LessonPage() {
         </p>
       )}
 
-      {/* dialogue intro - lesson 1 of a unit opens with the FSI dialogue */}
+      {/* dialogue intro: lesson 1 of a unit opens with the FSI dialogue */}
       {extras?.dialogue && !isCheckpoint && !isReview && lIdx === 0 && (
         <div className="mt-5 rounded-2xl border-2 border-charcoal bg-white p-4">
           <div className="flex items-center justify-between">
@@ -170,34 +303,49 @@ export default function LessonPage() {
       {ex ? (
         <>
           <h2 className="mt-8 text-xl font-black leading-snug text-charcoal md:text-2xl">
-            {ex.kind === 'culture' && (
-              <span className="mb-2 block rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest" style={{ background: C.gold, color: C.charcoal, display: 'inline-block' }}>
+            {ex.kind === "culture" && (
+              <span
+                className="mb-2 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest"
+                style={{ background: C.gold, color: C.charcoal, display: "inline-block" }}
+              >
                 Culture
               </span>
             )}
             {ex.prompt}
           </h2>
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {ex.options.map((opt) => {
-              const isPicked = state.picked === opt;
-              const revealOk = state.checked && opt === ex.answer;
-              const revealBad = state.checked && isPicked && !correct;
-              return (
-                <button
-                  key={opt}
-                  onClick={() => !state.checked && setState({ ...state, picked: opt })}
-                  className="rounded-2xl border-2 px-4 py-6 text-base font-extrabold transition-colors"
-                  style={{
-                    background: revealOk ? "#e9f4e4" : revealBad ? "#f8e3dd" : isPicked ? C.indigo : "#fff",
-                    borderColor: revealOk ? "#3e7d32" : revealBad ? C.terracotta : C.charcoal,
-                    color: isPicked && !state.checked ? "#fff" : C.charcoal,
-                  }}
-                >
-                  {opt}
-                </button>
-              );
-            })}
-          </div>
+
+          {/* exercise body by kind */}
+          {ex.kind === "select" || ex.kind === "culture" ? (
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {ex.options.map((opt) => {
+                const isPicked = state.picked === opt;
+                const revealOk = state.checked && opt === ex.answer;
+                const revealBad = state.checked && isPicked && !correct;
+                return (
+                  <button
+                    key={opt}
+                    onClick={() => !state.checked && setState({ ...state, picked: opt })}
+                    className="rounded-2xl border-2 px-4 py-6 text-base font-extrabold transition-colors"
+                    style={{
+                      background: revealOk ? "#e9f4e4" : revealBad ? "#f8e3dd" : isPicked ? C.indigo : "#fff",
+                      borderColor: revealOk ? "#3e7d32" : revealBad ? C.terracotta : C.charcoal,
+                      color: isPicked && !state.checked ? "#fff" : C.charcoal,
+                    }}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {ex.kind === "build" && (
+            <BuildView ex={ex} state={state} setState={setState} />
+          )}
+
+          {ex.kind === "match" && (
+            <MatchView ex={ex} state={state} setState={setState} />
+          )}
         </>
       ) : (
         <p className="mt-8 text-sm font-bold text-charcoal/60">

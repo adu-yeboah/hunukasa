@@ -6,6 +6,7 @@ import Svg, { Path } from "react-native-svg";
 
 import { KeyButton } from "@/components/KeyButton";
 import { MascotStar } from "@/components/MascotStar";
+import { BuildExercise, MatchExercise } from "@/components/exercises/BuildMatch";
 import { toast } from "@/components/Toast";
 import { playUnitTape } from "@/lib/audio";
 import { C, FONT } from "@/lib/theme";
@@ -66,6 +67,7 @@ export default function Lesson() {
     createSession(exercises, isCheckpoint)
   );
   const [pressed, setPressed] = useState<string | null>(null);
+  const [matchState, setMatchState] = useState<string[]>([]);
   const completeLesson = useProgressStore((s) => s.completeLesson);
 
   if (exercises.length === 0) {
@@ -186,7 +188,8 @@ export default function Lesson() {
             {ex.prompt}
           </Text>
 
-          {/* 2×2 select grid */}
+          {/* select / culture: 2×2 option grid */}
+          {(ex.kind === "select" || ex.kind === "culture") && (
           <View className="mt-6 gap-3">
             {[0, 1].map((row) => (
               <View key={row} className="flex-row gap-3">
@@ -230,6 +233,27 @@ export default function Lesson() {
               </View>
             ))}
           </View>
+          )}
+
+          {/* build: tile tray + answer row */}
+          {ex.kind === "build" && (
+            <BuildExercise
+              ex={ex}
+              picked={state.picked}
+              onPick={(picked) => setState({ ...state, picked })}
+              disabled={state.checked}
+            />
+          )}
+
+          {/* match: two-column pair matcher */}
+          {ex.kind === "match" && (
+            <MatchExercise
+              ex={ex}
+              matched={matchState}
+              onAllMatched={() => setState({ ...state, picked: "__matched__" })}
+              disabled={state.checked}
+            />
+          )}
         </View>
       )}
 

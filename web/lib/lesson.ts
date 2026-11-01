@@ -3,13 +3,11 @@ import { unitWords, type Vocab } from "./twi-course";
 /* Exercise generation from the verified unit vocabulary. Select-only today;
    the ladder engines (listen/build/culture/speak) hang off the same shapes. */
 
-export type Exercise = {
-  kind: "select" | "culture";
-  prompt: string;
-  answer: string;
-  options: string[];
-  explain: string;
-};
+export type Exercise =
+  | { kind: "select"; prompt: string; answer: string; options: string[]; explain: string }
+  | { kind: "build"; prompt: string; answer: string; tiles: string[]; explain: string }
+  | { kind: "match"; prompt: string; answer: "__matched__"; pairs: { term: string; gloss: string }[]; explain: string }
+  | { kind: "culture"; prompt: string; answer: string; options: string[]; explain: string };
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -33,6 +31,58 @@ function distractors(pool: Vocab[], exclude: string, side: "term" | "gloss", n: 
     .map((w) => w[side]);
 }
 
+/* L1: recognition intro */
+function selectSet(words: Vocab[], termToGlossFirst: boolean): Exercise[] {
+  return words.slice(0, 4).map((w) => selectExercise(w, words, termToGlossFirst));
+}
+
+/* L2: match pairs */
+function matchExercise(words: Vocab[]): Exercise {
+  const pairs = shuffle(words).slice(0, 4).map((w) => ({ term: w.term, gloss: w.gloss }));
+  return {
+    kind: "match",
+    prompt: "Match the Twi phrases with their meanings",
+    answer: "__matched__",
+    pairs,
+    explain: pairs.map((p) => p.term + " = " + p.gloss).join(" · "),
+  };
+}
+
+/* L3: build phrases from tiles */
+function buildExercises(words: Vocab[]): Exercise[] {
+  const phrases = words.filter((w) => w.term.trim().includes(" ")).slice(0, 2);
+  return phrases.map((p) => {
+    const tokens = p.term.split(" ").filter(Boolean);
+    const extras = shuffle(words.filter((w) => w.term !== p.term))
+      .slice(0, 2)
+      .map((w) => w.gloss.split(" ")[0]);
+    return {
+      kind: "build",
+      prompt: "Build: “" + p.gloss + "”",
+      answer: p.term,
+      tiles: shuffle([...tokens, ...extras]),
+      explain: "“" + p.term + "” means " + p.gloss + ".",
+    };
+  });
+}
+
+function selectExercise(w: Vocab, pool: Vocab[], termToGloss: boolean): Exercise {
+  return {
+    kind: "select",
+    prompt: termToGloss ? "How do you say “" + w.gloss + "”?" : "What does “" + w.term + "” mean?",
+    answer: termToGloss ? w.term : w.gloss,
+    options: shuffle([
+      termToGloss ? w.term : w.gloss,
+      ...distractors(pool, termToGloss ? w.term : w.gloss, termToGloss ? "term" : "gloss", 3),
+    ]),
+    explain: "“" + w.term + "” means " + w.gloss + ".",
+  };
+}
+
+function i0or1() {
+  return Math.random() < 0.5;
+}
+
 const fromVocab = (words: Vocab[], lIdx: number): Exercise[] => {
   const out: Exercise[] = [];
   words.forEach((w, i) => {
@@ -54,9 +104,22 @@ const fromVocab = (words: Vocab[], lIdx: number): Exercise[] => {
 export function getLessonExercises(unitId: string, lIdx: number): Exercise[] {
   const words = unitWords(unitId);
   if (words.length === 0) return [];
-  // rotate the word list per lesson so each lesson leads with different words
-  const rotated = [...words.slice(lIdx % words.length), ...words.slice(0, lIdx % words.length)];
-  return fromVocab(rotated, lIdx);
+
+  switch (lIdx) {
+    case 0:
+      return selectSet(words, true);
+    case 1:
+      return [matchExercise(words)];
+    case 2:
+      return [...buildExercises(words), ...words.slice(0, 2).map((w) => selectExercise(w, words, false))];
+    case 3: {
+      const base = words.slice(0, 3).map((w) => selectExercise(w, words, i0or1()));
+      const culture = UNIT_EXTRAS[unitId]?.culture ?? [];
+      return [...base, ...culture];
+    }
+    default:
+      return shuffle(words).slice(0, 5).map((w) => selectExercise(w, words, i0or1()));
+  }
 }
 
 /* checkpoint: one exercise per word across the whole unit (cap 6) */
@@ -119,14 +182,14 @@ export const UNIT_EXTRAS: Record<
     ],
     culture: [
       {
-        kind: "culture",
+        kind: "culture" as const,
         prompt: "It is dawn in Kumasi. You greet your auntie.",
         answer: "Mã akyé",
         options: ["Mã akyé", "Medaase", "Yaa nùà", "Ofíe dɛɛ bokɔɔ"],
         explain: "Mã akyé is the morning greeting; Yaa nùà is the reply, not the greeting.",
       },
       {
-        kind: "culture",
+        kind: "culture" as const,
         prompt: "Someone greets YOU first at dawn.",
         answer: "Yaa nùà",
         options: ["Yaa nùà", "Mã akyé", "Medaase", "Ofíe tẹ sɛ̀n?"],
@@ -149,7 +212,7 @@ export const UNIT_EXTRAS: Record<
     source: "FSI U2, pp. 16–23 · public domain",
     culture: [
       {
-        kind: "culture",
+        kind: "culture" as const,
         prompt: "Talking about YOUR child to a friend.",
         answer: "mɛ bà",
         options: ["mɛ bà", "wòn n̄ò bà", "yɛ bà", "nɛ bà"],
